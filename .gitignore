@@ -1,0 +1,23 @@
+# Build artifacts
+*.exe
+*.out
+*.o
+*.obj
+*.a
+*.so
+*.dll
+build/
+cmake-build-*/
+.vs/
+.vscode/
+
+# Temp / OS files
+*.tmp
+~$*.docx
+.DS_Store
+Thumbs.db
+
+# Local analysis docs (not pushed to GitHub)
+Phan_Tich_He_Thong_Dat_Ve_Xem_Phim.md
+Phan_Tich_Va_Chia_Job_BTL_OOP_Nhom6_Dat_Ve_Xem_Phim.docx
+docs/
