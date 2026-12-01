@@ -7,7 +7,7 @@
 #include <sstream>
 #include <stdexcept>
 
-// ==================== HÀM TIỆN ÍCH NỘI BỘ ====================
+// ==================== HAM TIEN ICH NOI BO ====================
 
 int Showtime::timeToMinutes(const std::string& timeStr) {
     int hh = 0, mm = 0;
@@ -66,7 +66,7 @@ Showtime::Showtime(const std::string& showtimeId,
     setMovie(moviePtr);
     setDate(showDate);
     setStartTime(startTime);
-    setRoom(roomPtr); // Sao chép danh sách ghế độc lập từ Room sang seatMap
+    setRoom(roomPtr);
 }
 
 // ==================== GETTERS & SETTERS ====================
@@ -106,10 +106,15 @@ void Showtime::setRoom(std::shared_ptr<Room> roomPtr) {
         throw std::invalid_argument("Suat chieu phai lien ket voi mot phong chieu hop le.");
     }
     room = roomPtr;
-    // Sao chép bản đồ ghế riêng từ Room (Room::getSeats() trả về const std::vector<Seat>&)
-    seatMap = room->getSeats();
-    for (auto& seat : seatMap) {
-        seat.setBooked(false);
+    seatMap.clear();
+    const auto& roomSeats2D = room->getSeats();
+    for (const auto& rowSeats : roomSeats2D) {
+        for (Seat seatCopy : rowSeats) {
+            if (seatCopy.isBooked()) {
+                seatCopy.cancelBooking();
+            }
+            seatMap.push_back(seatCopy);
+        }
     }
 }
 
@@ -127,38 +132,36 @@ void Showtime::setStartTime(const std::string& start) {
     startTime = start;
 }
 
-// ==================== QUẢN LÝ GHẾ RIÊNG TỪNG SUẤT ====================
+// ==================== QUAN LY GHE RIENG TUNG SUAT ====================
 
 bool Showtime::isSeatAvailable(const std::string& seatCode) const {
     auto it = std::find_if(seatMap.begin(), seatMap.end(),
-        [&](const Seat& s) { return s.getSeatCode() == seatCode; });
+        [&](const Seat& s) { return s.getSeatId() == seatCode; });
     return (it != seatMap.end()) && (!it->isBooked());
 }
 
 bool Showtime::bookSeat(const std::string& seatCode) {
     auto it = std::find_if(seatMap.begin(), seatMap.end(),
-        [&](const Seat& s) { return s.getSeatCode() == seatCode; });
-    if (it == seatMap.end() || it->isBooked()) {
+        [&](const Seat& s) { return s.getSeatId() == seatCode; });
+    if (it == seatMap.end()) {
         return false;
     }
-    it->setBooked(true);
-    return true;
+    return it->book();
 }
 
 bool Showtime::releaseSeat(const std::string& seatCode) {
     auto it = std::find_if(seatMap.begin(), seatMap.end(),
-        [&](const Seat& s) { return s.getSeatCode() == seatCode; });
-    if (it == seatMap.end() || !it->isBooked()) {
+        [&](const Seat& s) { return s.getSeatId() == seatCode; });
+    if (it == seatMap.end()) {
         return false;
     }
-    it->setBooked(false);
-    return true;
+    return it->cancelBooking();
 }
 
 std::string Showtime::getSeatType(const std::string& seatCode) const {
     auto it = std::find_if(seatMap.begin(), seatMap.end(),
-        [&](const Seat& s) { return s.getSeatCode() == seatCode; });
-    return (it != seatMap.end()) ? it->getSeatType() : "Unknown";
+        [&](const Seat& s) { return s.getSeatId() == seatCode; });
+    return (it != seatMap.end()) ? it->getTypeString() : "Unknown";
 }
 
 int Showtime::getAvailableSeatCount() const {
@@ -174,7 +177,7 @@ void Showtime::displaySeatMap(std::ostream& os) const {
 
     char currentRow = '\0';
     for (const auto& seat : seatMap) {
-        const std::string& code = seat.getSeatCode();
+        const std::string& code = seat.getSeatId();
         if (!code.empty() && code[0] != currentRow) {
             if (currentRow != '\0') os << "\n";
             currentRow = code[0];
@@ -184,12 +187,11 @@ void Showtime::displaySeatMap(std::ostream& os) const {
     os << "\n\nSo ghe con trong: " << getAvailableSeatCount() << "/" << seatMap.size() << "\n";
 }
 
-// ==================== KIỂM TRA XUNG ĐỘT LỊCH CHIẾU ====================
+// ==================== KIEM TRA XUNG DOT LICH CHIEU ====================
 
 bool Showtime::isConflictWith(const Showtime& other) const {
     if (!room || !other.room || !movie || !other.movie) return false;
 
-    // Khác phòng hoặc khác ngày thì không bao giờ trùng lịch
     if (room->getRoomId() != other.room->getRoomId()) return false;
     if (date != other.date) return false;
 
@@ -199,7 +201,6 @@ bool Showtime::isConflictWith(const Showtime& other) const {
     int start2 = timeToMinutes(other.startTime);
     int end2   = start2 + other.movie->getDurationMinutes();
 
-    // Hai đoạn thời gian [start1, end1) và [start2, end2) giao nhau khi:
     return (start1 < end2) && (start2 < end1);
 }
 
@@ -212,7 +213,7 @@ bool Showtime::hasScheduleConflict(const std::vector<std::shared_ptr<Showtime>>&
         });
 }
 
-// ==================== QUÁ TẢI TOÁN TỬ ====================
+// ==================== QUA TAI TOAN TU ====================
 
 bool Showtime::operator<(const Showtime& other) const {
     if (date != other.date) {
@@ -245,13 +246,13 @@ std::ostream& operator<<(std::ostream& os, const Showtime& st) {
     return os;
 }
 
-// ==================== ĐỌC / GHI DỮ LIỆU FILE (data/showtimes.txt) ====================
+// ==================== DOC / GHI DU LIEU FILE (data/showtimes.txt) ====================
 
 std::string Showtime::serialize() const {
     std::vector<std::string> bookedCodes;
     for (const auto& seat : seatMap) {
         if (seat.isBooked()) {
-            bookedCodes.push_back(seat.getSeatCode());
+            bookedCodes.push_back(seat.getSeatId());
         }
     }
 
