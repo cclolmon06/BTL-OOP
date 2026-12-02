@@ -68,18 +68,18 @@ std::string Ticket::serialize() const {
 }
 
 void Ticket::print(std::ostream& os) const {
-    os << "Ma ve    : " << ticketId << '\n'
-       << "Loai ve  : " << getTicketType() << '\n'
-       << "Ma ghe   : " << seatCode << '\n'
-       << "Gia goc  : " << formatMoney(basePrice) << '\n';
+    os << "Mã vé    : " << ticketId << '\n'
+       << "Loại vé  : " << getTicketType() << '\n'
+       << "Mã ghế   : " << seatCode << '\n'
+       << "Giá gốc  : " << formatMoney(basePrice) << '\n';
 }
 
 std::ostream& operator<<(std::ostream& os, const Ticket& ticket) {
     os << "================================\n"
-       << "          VE XEM PHIM\n"
+       << "           VÉ XEM PHIM\n"
        << "================================\n";
     ticket.print(os);
-    os << "TONG TIEN: " << formatMoney(ticket.calculatePrice()) << '\n'
+    os << "TỔNG TIỀN: " << formatMoney(ticket.calculatePrice()) << '\n'
        << "================================";
     return os;
 }
@@ -104,8 +104,8 @@ std::string StandardTicket::getTicketType() const { return "STANDARD"; }
 
 void StandardTicket::print(std::ostream& os) const {
     Ticket::print(os);
-    os << "Dinh dang: " << roomFormat << '\n'
-       << "Phu thu  : " << formatMoney(calculatePrice() - getBasePrice()) << '\n';
+    os << "Định dạng: " << roomFormat << '\n'
+       << "Phụ thu  : " << formatMoney(calculatePrice() - getBasePrice()) << '\n';
 }
 
 VIPTicket::VIPTicket(const std::string& id, const std::string& seat,
@@ -133,9 +133,9 @@ std::string VIPTicket::serialize() const {
 
 void VIPTicket::print(std::ostream& os) const {
     Ticket::print(os);
-    os << "Phu thu  : " << formatMoney(getBasePrice() * vipRate) << '\n'
-       << "Combo    : " << (includeCombo ? "Co" : "Khong") << '\n'
-       << "Tien combo: " << formatMoney(includeCombo ? comboFee : 0.0) << '\n';
+    os << "Phụ thu  : " << formatMoney(getBasePrice() * vipRate) << '\n'
+       << "Combo    : " << (includeCombo ? "Có" : "Không") << '\n'
+       << "Tiền combo: " << formatMoney(includeCombo ? comboFee : 0.0) << '\n';
 }
 
 CoupleTicket::CoupleTicket(const std::string& id, const std::string& firstSeat,
@@ -166,6 +166,6 @@ std::string CoupleTicket::serialize() const {
 
 void CoupleTicket::print(std::ostream& os) const {
     Ticket::print(os);
-    os << "Ghe thu 2: " << secondSeatCode << '\n'
-       << "Giam gia : " << static_cast<int>(coupleDiscount * 100) << "%\n";
+    os << "Ghế thứ 2: " << secondSeatCode << '\n'
+       << "Giảm giá : " << static_cast<int>(coupleDiscount * 100) << "%\n";
 }

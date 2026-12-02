@@ -20,6 +20,8 @@ public:
     std::string getPaymentId() const;
     double getAmount() const;
     std::string getStatus() const;
+    void restoreState(double amt, const std::string& st);
+    virtual std::string serialize() const;
 
     friend std::ostream& operator<<(std::ostream& os, const PaymentMethod& pm);
 };

@@ -166,10 +166,10 @@ bool Movie::operator<(const Movie& other) const {
 std::ostream& operator<<(std::ostream& os, const Movie& movie) {
     std::string ageTag = (movie.ageLimit == 0) ? "P" : ("T" + std::to_string(movie.ageLimit));
     os << "[" << movie.movieId << "] " << movie.title
-       << " (" << ageTag << ") | The loai: " << movie.genre
-       << " | Thoi luong: " << movie.durationMinutes << " phut"
-       << " | Gia goc: " << static_cast<long long>(movie.basePrice) << " VND"
-       << " | Rating: " << std::fixed << std::setprecision(1) << movie.rating << "/10";
+       << " (" << ageTag << ") | Thể loại: " << movie.genre
+       << " | Thời lượng: " << movie.durationMinutes << " phút"
+       << " | Giá gốc: " << static_cast<long long>(movie.basePrice) << " VND"
+       << " | Đánh giá: " << std::fixed << std::setprecision(1) << movie.rating << "/10";
     return os;
 }
 
@@ -438,9 +438,9 @@ bool Room::releaseSeat(const std::string& seatId) {
 
 // --- Hien thi so do ghe ---
 void Room::displaySeatMap() const {
-    std::cout << "\n================ SO DO GHE: " << roomName
+    std::cout << "\n================ SƠ ĐỒ GHẾ: " << roomName
               << " (" << roomFormat << ") ================\n";
-    std::cout << "                   [ MAN HINH CHIEU ]\n\n";
+    std::cout << "                   [ MÀN HÌNH CHIẾU ]\n\n";
 
     for (int r = 0; r < rows; ++r) {
         std::string rowLabel = (r < rows && !seats[r].empty()) ? seats[r][0].getTypeString() : "";
@@ -452,8 +452,8 @@ void Room::displaySeatMap() const {
         std::cout << " | " << rowLabel << "\n";
     }
 
-    std::cout << "\nChu thich: [O] Ghe trong | [X] Da dat"
-              << " | Con trong: " << getAvailableSeatCount() << "/" << getTotalSeats() << " ghe\n";
+    std::cout << "\nChú thích: [O] Ghế trống | [X] Đã đặt"
+              << " | Còn trống: " << getAvailableSeatCount() << "/" << getTotalSeats() << " ghế\n";
     std::cout << "==============================================================\n";
 }
 

@@ -91,7 +91,7 @@ void testOutputAndSerialization() {
     std::ostringstream out;
     out << b;
     assert(out.str().find("195000 VND") != std::string::npos);
-    assert(out.str().find("Combo    : Co") != std::string::npos);
+    assert(out.str().find("Combo    : Có") != std::string::npos);
     std::cout << "-> PASS Output & Serialization!\n";
 }
 

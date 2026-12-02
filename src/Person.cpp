@@ -125,9 +125,9 @@ Customer& Customer::operator+=(int points) {
 std::string Customer::getRole() const { return "Customer"; }
 
 void Customer::displayInfo() const {
-    std::cout << "[Khach hang] " << id << " | " << fullName << " | SDT: " << phone
-              << " | Email: " << email << " | Diem: " << loyaltyPoints
-              << " | Hang: " << membershipTier << '\n';
+    std::cout << "[Khách hàng] " << id << " | " << fullName << " | SĐT: " << phone
+              << " | Email: " << email << " | Điểm: " << loyaltyPoints
+              << " | Hạng: " << membershipTier << '\n';
 }
 
 std::string Customer::serialize() const {
@@ -175,9 +175,9 @@ double Staff::calculateMonthlyIncome(int extraHours) const {
 std::string Staff::getRole() const { return "Staff"; }
 
 void Staff::displayInfo() const {
-    std::cout << "[Nhan vien] " << id << " | " << fullName << " | SDT: " << phone
-              << " | Email: " << email << " | Chuc vu: " << position
-              << " | Luong co ban: " << std::fixed << std::setprecision(0) << baseSalary
+    std::cout << "[Nhân viên] " << id << " | " << fullName << " | SĐT: " << phone
+              << " | Email: " << email << " | Chức vụ: " << position
+              << " | Lương cơ bản: " << std::fixed << std::setprecision(0) << baseSalary
               << " VND | Ca: " << shift << '\n';
 }
 

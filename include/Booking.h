@@ -16,13 +16,15 @@ private:
     std::shared_ptr<Customer> customer;
     std::vector<std::shared_ptr<Ticket>> tickets;
     std::shared_ptr<PaymentMethod> payment;
+    std::string bookingTime;
     double totalAmount;
     std::string status; // "Confirmed", "Cancelled", "Pending"
 
 public:
     Booking(const std::string& id = "",
             const std::string& custId = "",
-            std::shared_ptr<Customer> cust = nullptr);
+            std::shared_ptr<Customer> cust = nullptr,
+            const std::string& timeStr = "");
 
     Booking& operator+=(std::shared_ptr<Ticket> ticket);
 
@@ -30,6 +32,8 @@ public:
     double calculateFinalTotal() const;
     bool confirmBooking(std::shared_ptr<PaymentMethod> paymentMethod);
     void cancelBooking();
+    void restoreFromFile(double savedTotal, const std::string& savedStatus,
+                         std::shared_ptr<PaymentMethod> pm);
     void displayBooking() const;
 
     std::string serialize() const;
@@ -37,6 +41,9 @@ public:
 
     std::string getBookingId() const;
     std::string getCustomerId() const;
+    std::shared_ptr<Customer> getCustomer() const;
+    std::string getBookingTime() const;
+    void setBookingTime(const std::string& timeStr);
     std::string getStatus() const;
     double getTotalAmount() const;
     const std::vector<std::shared_ptr<Ticket>>& getTickets() const;

@@ -1,0 +1,3 @@
+CUSTOMER|C001|Nguyễn Văn An|0901234567|an@gmail.com|250
+CUSTOMER|C002|Trần Thị Bình|0912345678|binh@gmail.com|550
+STAFF|ST01|Lê Minh Quân|0988777666|quan@cinema.vn|Quản lý|12000000|Tối

@@ -2,7 +2,7 @@
 
 > **Môn học:** Lập trình hướng đối tượng (OOP) — Chủ đề: *Vibe Coding với AI trong Lập trình hướng đối tượng*  
 > **Ngôn ngữ:** C++17 (STL & File I/O)  
-> **Trạng thái:** Nhóm trưởng (TV1) đã hoàn thành khung kiến trúc, tài liệu phân tích OOP và bộ điều phối `CinemaSystem` + `main.cpp`. Các thành viên TV2–TV6 tự cài đặt và push module của mình lên nhánh riêng.
+> **Trạng thái:** Đã hoàn thành toàn bộ mã nguồn của cả 6 thành viên, đồng bộ giao diện, kiểm thử unit tests & end-to-end thành công (0 lỗi, 0 cảnh báo).
 
 ---
 
@@ -231,14 +231,32 @@ BLT/
 ├── CMakeLists.txt
 ├── Makefile
 ├── .gitignore
+├── data/
+│   ├── movies.txt
+│   ├── rooms.txt
+│   ├── showtimes.txt
+│   ├── users.txt
+│   └── bookings.txt
 ├── include/
-│   └── CinemaSystem.h        # (TV1) Khung điều phối - tự động liên kết khi đủ module TV2-TV6
-└── src/
-    ├── CinemaSystem.cpp      # (TV1) Logic điều phối STL, Menu Console & khung File I/O
-    └── main.cpp              # (TV1) Điểm vào chương trình
+│   ├── Person.h, Customer.h, Staff.h
+│   ├── Movie.h, Seat.h, Room.h
+│   ├── Showtime.h
+│   ├── Ticket.h, StandardTicket.h, VIPTicket.h, CoupleTicket.h
+│   ├── PaymentMethod.h, CashPayment.h, EWalletPayment.h, Booking.h
+│   └── CinemaSystem.h
+├── src/
+│   ├── Person.cpp
+│   ├── MovieRoom.cpp
+│   ├── Showtime.cpp
+│   ├── Ticket.cpp
+│   ├── PaymentBooking.cpp
+│   ├── CinemaSystem.cpp
+│   └── main.cpp
+└── tests/
+    ├── PersonTests.cpp
+    ├── test_tv2.cpp
+    └── ticket_test.cpp
 ```
-
-> Các thư mục `data/`, cùng các file `.h/.cpp` của `Person`, `Movie/Room`, `Showtime`, `Ticket`, `PaymentMethod/Booking` sẽ do từng thành viên TV2–TV6 tự tạo và push lên qua Pull Request.
 
 ---
 
@@ -246,12 +264,12 @@ BLT/
 
 | Thành viên | Họ tên & MSSV | Vai trò & Trách nhiệm chính | Các file phụ trách | Trạng thái |
 | :--- | :--- | :--- | :--- | :---: |
-| **TV1 (Nhóm trưởng)** | *(Nhóm trưởng)* | Kiến trúc UML, dựng khung repo & header contracts, cài đặt `CinemaSystem` (STL, File I/O, Menu, Thống kê), `main.cpp` | `include/CinemaSystem.h`, `src/CinemaSystem.cpp`, `src/main.cpp`, `README.md`, `CMakeLists.txt`, `Makefile` | ✅ Hoàn thành khung tích hợp |
-| **TV2** | **Dương Tống Linh**<br>MSSV: `054206005894` | Module Phim, Ghế & Phòng chiếu (`Movie`, `Seat`, `Room`): Composition `Room`–`Seat`, vẽ sơ đồ ghế, toán tử `==`, `<`, `<<`, `>>`, File I/O `movies.txt`, `rooms.txt` | `include/Movie.h`, `Seat.h`, `Room.h`, `src/MovieRoom.cpp` | ⏳ Đã nhận job |
-| **TV3** | **Nguyễn Đình Trí**<br>MSSV: `051207014476` | Module Suất chiếu & Lịch chiếu (`Showtime`): Association `Movie` & `Room`, bản sao `seatMap` riêng từng suất, kiểm tra trùng lịch phòng, toán tử `<`, `==` | `include/Showtime.h`, `src/Showtime.cpp` | ⏳ Đã nhận job |
-| **TV4** | **Võ Thị Như Ý**<br>MSSV: `089306001989` | Module Vé xem phim (`Ticket`, `StandardTicket`, `VIPTicket`, `CoupleTicket`): Đa hình `calculatePrice()`, liên kết động, in vé | `include/Ticket.h`, `StandardTicket.h`, `VIPTicket.h`, `CoupleTicket.h`, `src/Ticket.cpp` | ⏳ Đã nhận job |
-| **TV5** | **Trịnh Thế Đan**<br>MSSV: `089207012164` | Module Quản lý Người dùng & Khách hàng thân thiết (`Person`, `Customer`, `Staff`): Đóng gói validate SĐT/email, toán tử `+=` nâng hạng, File I/O `users.txt`, viết unit test | `include/Person.h`, `Customer.h`, `Staff.h`, `src/Person.cpp` | ⏳ Đã nhận job |
-| **TV6** | **Nguyễn Anh Tuấn Duy**<br>MSSV: `077207005094` | Module Thanh toán, Hóa đơn & Thống kê (`PaymentMethod`, `CashPayment`, `EWalletPayment`, `Booking`): Đa hình thanh toán, toán tử `+=` thêm vé, hủy vé hoàn ghế, File I/O `bookings.txt` & thống kê doanh thu | `include/PaymentMethod.h`, `CashPayment.h`, `EWalletPayment.h`, `Booking.h`, `src/PaymentBooking.cpp` | ⏳ Đã nhận job |
+| **TV1 (Nhóm trưởng)** | *(Nhóm trưởng)* | Kiến trúc UML, dựng khung repo & header contracts, cài đặt `CinemaSystem` (STL, File I/O, Menu, Thống kê), `main.cpp`, tích hợp toàn dự án | `include/CinemaSystem.h`, `src/CinemaSystem.cpp`, `src/main.cpp`, `README.md`, `CMakeLists.txt`, `Makefile` | ✅ Hoàn thành & tích hợp |
+| **TV2** | **Dương Tống Linh**<br>MSSV: `054206005894` | Module Phim, Ghế & Phòng chiếu (`Movie`, `Seat`, `Room`): Composition `Room`–`Seat`, vẽ sơ đồ ghế, toán tử `==`, `<`, `<<`, `>>`, File I/O `movies.txt`, `rooms.txt` | `include/Movie.h`, `Seat.h`, `Room.h`, `src/MovieRoom.cpp`, `tests/test_tv2.cpp` | ✅ Hoàn thành & tích hợp |
+| **TV3** | **Nguyễn Đình Trí**<br>MSSV: `051207014476` | Module Suất chiếu & Lịch chiếu (`Showtime`): Association `Movie` & `Room`, bản sao `seatMap` riêng từng suất, kiểm tra trùng lịch phòng, toán tử `<`, `==` | `include/Showtime.h`, `src/Showtime.cpp` | ✅ Hoàn thành & tích hợp |
+| **TV4** | **Võ Thị Như Ý**<br>MSSV: `089306001989` | Module Vé xem phim (`Ticket`, `StandardTicket`, `VIPTicket`, `CoupleTicket`): Đa hình `calculatePrice()`, liên kết động, in vé | `include/Ticket.h`, `StandardTicket.h`, `VIPTicket.h`, `CoupleTicket.h`, `src/Ticket.cpp`, `tests/ticket_test.cpp` | ✅ Hoàn thành & tích hợp |
+| **TV5** | **Trịnh Thế Đan**<br>MSSV: `089207012164` | Module Quản lý Người dùng & Khách hàng thân thiết (`Person`, `Customer`, `Staff`): Đóng gói validate SĐT/email, toán tử `+=` nâng hạng, File I/O `users.txt`, viết unit test | `include/Person.h`, `Customer.h`, `Staff.h`, `src/Person.cpp`, `tests/PersonTests.cpp` | ✅ Hoàn thành & tích hợp |
+| **TV6** | **Nguyễn Anh Tuấn Duy**<br>MSSV: `077207005094` | Module Thanh toán, Hóa đơn & Thống kê (`PaymentMethod`, `CashPayment`, `EWalletPayment`, `Booking`): Đa hình thanh toán, toán tử `+=` thêm vé, hủy vé hoàn ghế, File I/O `bookings.txt` & thống kê doanh thu | `include/PaymentMethod.h`, `CashPayment.h`, `EWalletPayment.h`, `Booking.h`, `src/PaymentBooking.cpp` | ✅ Hoàn thành & tích hợp |
 
 ---
 

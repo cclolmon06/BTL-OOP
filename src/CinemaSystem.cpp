@@ -59,7 +59,7 @@ int CinemaSystem::readInt(const std::string& prompt, int minVal, int maxVal) con
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             return val;
         }
-        std::cout << "Gia tri khong hop le (" << minVal << ".." << maxVal << "). Nhap lai!\n";
+        std::cout << "Giá trị không hợp lệ (" << minVal << ".." << maxVal << "). Vui lòng nhập lại!\n";
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     }
@@ -73,7 +73,7 @@ double CinemaSystem::readDouble(const std::string& prompt, double minVal) const 
             std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
             return val;
         }
-        std::cout << "Gia tri phai >= " << minVal << ". Nhap lai!\n";
+        std::cout << "Giá trị phải >= " << minVal << ". Vui lòng nhập lại!\n";
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
     }
@@ -89,20 +89,20 @@ std::string CinemaSystem::readLine(const std::string& prompt) const {
 #if CINEMA_MODULES_READY
 
 void CinemaSystem::seedDefaultData() {
-    movies.push_back(std::make_shared<Movie>("M001", "Dao Pho va Piano", "Lich su", 100, 13, 85000, 9.1));
+    movies.push_back(std::make_shared<Movie>("M001", "Đào, Phở và Piano", "Lịch sử", 100, 13, 85000, 9.1));
     movies.push_back(std::make_shared<Movie>("M002", "Dune: Part Two", "Sci-Fi", 166, 13, 105000, 9.4));
-    movies.push_back(std::make_shared<Movie>("M003", "Mai", "Tam ly", 131, 18, 90000, 8.7));
+    movies.push_back(std::make_shared<Movie>("M003", "Mai", "Tâm lý", 131, 18, 90000, 8.7));
 
-    rooms.push_back(std::make_shared<Room>("R001", "Phong 01", "2D", 5, 8));
-    rooms.push_back(std::make_shared<Room>("R002", "Phong IMAX", "IMAX", 5, 8));
+    rooms.push_back(std::make_shared<Room>("R001", "Phòng 01", "2D", 5, 8));
+    rooms.push_back(std::make_shared<Room>("R002", "Phòng IMAX", "IMAX", 5, 8));
 
     showtimes.push_back(std::make_shared<Showtime>("S001", movies[0], rooms[0], "2026-12-01", "18:30"));
     showtimes.push_back(std::make_shared<Showtime>("S002", movies[1], rooms[1], "2026-12-01", "20:00"));
     showtimes.push_back(std::make_shared<Showtime>("S003", movies[2], rooms[0], "2026-12-02", "19:15"));
 
-    users["C001"] = std::make_shared<Customer>("C001", "Nguyen Van An", "0901234567", "an@gmail.com", 250);
-    users["C002"] = std::make_shared<Customer>("C002", "Tran Thi Binh", "0912345678", "binh@gmail.com", 550);
-    users["ST01"] = std::make_shared<Staff>("ST01", "Le Minh Quan", "0988777666", "quan@cinema.vn", "Quan ly", 12000000, "Toi");
+    users["C001"] = std::make_shared<Customer>("C001", "Nguyễn Văn An", "0901234567", "an@gmail.com", 250);
+    users["C002"] = std::make_shared<Customer>("C002", "Trần Thị Bình", "0912345678", "binh@gmail.com", 550);
+    users["ST01"] = std::make_shared<Staff>("ST01", "Lê Minh Quân", "0988777666", "quan@cinema.vn", "Quản lý", 12000000, "Tối");
 }
 
 bool CinemaSystem::loadAllData() {
@@ -158,9 +158,9 @@ bool CinemaSystem::loadAllData() {
                 auto r = findRoomById(p[2]);
                 if (m && r) {
                     auto st = std::make_shared<Showtime>(p[0], m, r, p[3], p[4]);
-                    if (p.size() >= 6 && !p[5].empty()) {
+                    if (p.size() >= 6 && !p[5].empty() && p[5] != "NONE") {
                         for (const auto& seatCode : split(p[5], ',')) {
-                            if (!seatCode.empty()) st->bookSeat(seatCode);
+                            if (!seatCode.empty() && seatCode != "NONE") st->bookSeat(seatCode);
                         }
                     }
                     showtimes.push_back(st);
@@ -194,7 +194,7 @@ bool CinemaSystem::loadAllData() {
             if (p.size() >= 8) {
                 auto cust = findCustomerById(p[1]);
                 auto st = findShowtimeById(p[2]);
-                auto b = std::make_shared<Booking>(p[0], cust, p[3]);
+                auto b = std::make_shared<Booking>(p[0], p[1], cust, p[3]);
 
                 for (const auto& tStr : split(p[7], ';')) {
                     if (tStr.empty()) continue;
@@ -299,15 +299,15 @@ void CinemaSystem::listMovies(int sortMode) const {
         std::sort(view.begin(), view.end(),
                   [](const auto& a, const auto& b) { return a->getBasePrice() < b->getBasePrice(); });
     }
-    std::cout << "\n--- DANH SACH PHIM DANG CHIEU ---\n";
+    std::cout << "\n--- DANH SÁCH PHIM ĐANG CHIẾU ---\n";
     for (const auto& m : view) {
         std::cout << *m << "\n";
     }
 }
 
 void CinemaSystem::searchMoviesByKeyword() const {
-    std::string kw = toLowerStr(readLine("Nhap tu khoa ten phim hoac the loai: "));
-    std::cout << "\n--- KET QUA TIM KIEM ---\n";
+    std::string kw = toLowerStr(readLine("Nhập từ khóa tên phim hoặc thể loại: "));
+    std::cout << "\n--- KẾT QUẢ TÌM KIẾM ---\n";
     bool found = false;
     for (const auto& m : movies) {
         if (toLowerStr(m->getTitle()).find(kw) != std::string::npos ||
@@ -316,14 +316,14 @@ void CinemaSystem::searchMoviesByKeyword() const {
             found = true;
         }
     }
-    if (!found) std::cout << "Khong tim thay phim phu hop.\n";
+    if (!found) std::cout << "Không tìm thấy phim phù hợp.\n";
 }
 
 void CinemaSystem::listShowtimes(const std::string& movieIdFilter) const {
     auto view = showtimes;
     std::sort(view.begin(), view.end(),
               [](const auto& a, const auto& b) { return *a < *b; });
-    std::cout << "\n--- LICH CHIEU PHIM ---\n";
+    std::cout << "\n--- LỊCH CHIẾU PHIM ---\n";
     for (const auto& st : view) {
         if (movieIdFilter.empty() ||
             (st->getMovie() && st->getMovie()->getMovieId() == movieIdFilter)) {
@@ -333,45 +333,45 @@ void CinemaSystem::listShowtimes(const std::string& movieIdFilter) const {
 }
 
 void CinemaSystem::listUsers() const {
-    std::cout << "\n--- DANH SACH NGUOI DUNG (STL MAP) ---\n";
+    std::cout << "\n--- DANH SÁCH NGƯỜI DÙNG (STL MAP) ---\n";
     for (const auto& kv : users) {
-        std::cout << *kv.second;
+        kv.second->displayInfo();
     }
 }
 
 void CinemaSystem::handleBookTickets() {
     listUsers();
-    std::string custId = readLine("\nNhap ma khach hang (vd: C001): ");
+    std::string custId = readLine("\nNhập mã khách hàng (vd: C001): ");
     auto customer = findCustomerById(custId);
     if (!customer) {
-        std::cout << "Khong tim thay khach hang! Hay dang ky khach hang truoc.\n";
+        std::cout << "Không tìm thấy khách hàng! Hãy đăng ký khách hàng trước.\n";
         return;
     }
 
     listShowtimes();
-    std::string stId = readLine("\nNhap ma suat chieu (vd: S001): ");
+    std::string stId = readLine("\nNhập mã suất chiếu (vd: S001): ");
     auto showtime = findShowtimeById(stId);
     if (!showtime) {
-        std::cout << "Suat chieu khong ton tai!\n";
+        std::cout << "Suất chiếu không tồn tại!\n";
         return;
     }
 
     showtime->displaySeatMap();
-    int numTickets = readInt("Ban muon dat bao nhieu ve? (1-5): ", 1, 5);
+    int numTickets = readInt("Bạn muốn đặt bao nhiêu vé? (1-5): ", 1, 5);
 
     std::string bId = generateNextId("B", bookings.size());
-    auto booking = std::make_shared<Booking>(bId, customer, currentTimestamp());
+    auto booking = std::make_shared<Booking>(bId, customer->getId(), customer, currentTimestamp());
     double basePrice = showtime->getMovie()->getBasePrice();
     std::vector<std::string> reservedSeats;
 
     for (int i = 1; i <= numTickets; ++i) {
-        std::cout << "\n--- Chon ve thu " << i << " ---\n";
-        int typeChoice = readInt("Loai ve (1: Thuong | 2: VIP | 3: Ghe Doi): ", 1, 3);
-        std::string s1 = readLine("Nhap ma ghe (vd: A1, C2, E1): ");
+        std::cout << "\n--- Chọn vé thứ " << i << " ---\n";
+        int typeChoice = readInt("Loại vé (1: Thường | 2: VIP | 3: Ghế Đôi): ", 1, 3);
+        std::string s1 = readLine("Nhập mã ghế (vd: A1, C2, E1): ");
         for (char& ch : s1) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
 
         if (!showtime->isSeatAvailable(s1)) {
-            std::cout << "Ghe " << s1 << " khong ton tai hoac da co nguoi dat!\n";
+            std::cout << "Ghế " << s1 << " không tồn tại hoặc đã có người đặt!\n";
             --i;
             continue;
         }
@@ -382,15 +382,15 @@ void CinemaSystem::handleBookTickets() {
             reservedSeats.push_back(s1);
             *booking += std::make_shared<StandardTicket>(tId, showtime, s1, basePrice);
         } else if (typeChoice == 2) {
-            int combo = readInt("Kem combo bong nuoc (+65,000 VND)? (1: Co | 0: Khong): ", 0, 1);
+            int combo = readInt("Kèm combo bỏng nước (+65,000 VND)? (1: Có | 0: Không): ", 0, 1);
             showtime->bookSeat(s1);
             reservedSeats.push_back(s1);
             *booking += std::make_shared<VIPTicket>(tId, showtime, s1, basePrice, combo == 1);
         } else {
-            std::string s2 = readLine("Nhap ma ghe thu 2 cho ve doi (vd: E2): ");
+            std::string s2 = readLine("Nhập mã ghế thứ 2 cho vé đôi (vd: E2): ");
             for (char& ch : s2) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
             if (s2 == s1 || !showtime->isSeatAvailable(s2)) {
-                std::cout << "Ghe thu 2 khong hop le hoac da duoc dat!\n";
+                std::cout << "Ghế thứ 2 không hợp lệ hoặc đã được đặt!\n";
                 --i;
                 continue;
             }
@@ -402,108 +402,110 @@ void CinemaSystem::handleBookTickets() {
         }
     }
 
-    double due = booking->calculateFinalAmount();
-    std::cout << "\nTam tinh: " << static_cast<long long>(booking->calculateSubtotal()) << " VND\n";
-    std::cout << "Sau giam gia hang " << customer->getMembershipTier() << " ("
+    double due = booking->calculateFinalTotal();
+    std::cout << "\nTạm tính: " << static_cast<long long>(booking->calculateSubtotal()) << " VND\n";
+    std::cout << "Sau giảm giá hạng " << customer->getMembershipTier() << " ("
               << static_cast<int>(customer->getDiscountRate() * 100) << "%): "
               << static_cast<long long>(due) << " VND\n";
 
-    int pmChoice = readInt("Chon phuong thuc thanh toan (1: Tien mat | 2: Vi dien tu - giam 5%): ", 1, 2);
+    int pmChoice = readInt("Chọn phương thức thanh toán (1: Tiền mặt | 2: Ví điện tử - giảm 5%): ", 1, 2);
     std::string pmId = "PM" + std::to_string(bookings.size() + 1);
     std::shared_ptr<PaymentMethod> pm;
 
     if (pmChoice == 1) {
-        double cash = readDouble("Nhap so tien khach dua (VND): ", due);
+        double cash = readDouble("Nhập số tiền khách đưa (VND): ", due);
         pm = std::make_shared<CashPayment>(pmId, cash);
     } else {
-        std::string provider = readLine("Ten vi (MoMo / VNPay / ZaloPay): ");
-        pm = std::make_shared<EWalletPayment>(pmId, provider, customer->getPhone(), 5.0);
+        std::string provider = readLine("Tên ví (MoMo / VNPay / ZaloPay): ");
+        pm = std::make_shared<EWalletPayment>(pmId, provider, "EWALLET5", 5.0);
     }
 
     if (booking->confirmBooking(pm)) {
         bookings.push_back(booking);
         saveAllData();
-        booking->printInvoice();
+        booking->displayBooking();
         if (auto cashPm = std::dynamic_pointer_cast<CashPayment>(pm)) {
-            std::cout << "Tien thoi lai: " << static_cast<long long>(cashPm->getChangeAmount()) << " VND\n";
+            std::cout << "Tiền thối lại: " << static_cast<long long>(cashPm->getChangeAmount()) << " VND\n";
         }
-        std::cout << "Dat ve thanh cong! Diem tich luy hien tai: " << customer->getLoyaltyPoints()
+        std::cout << "Đặt vé thành công! Điểm tích lũy hiện tại: " << customer->getLoyaltyPoints()
                   << " (" << customer->getMembershipTier() << ")\n";
     } else {
         for (const auto& sc : reservedSeats) showtime->releaseSeat(sc);
-        std::cout << "Thanh toan that bai. Da hoan lai ghe.\n";
+        std::cout << "Thanh toán thất bại. Đã hoàn lại ghế.\n";
     }
 }
 
 void CinemaSystem::handleCancelBooking() {
-    std::string bId = readLine("Nhap ma hoa don can huy (vd: B001): ");
+    std::string bId = readLine("Nhập mã hóa đơn cần hủy (vd: B001): ");
     auto b = findBookingById(bId);
     if (!b) {
-        std::cout << "Khong tim thay hoa don!\n";
+        std::cout << "Không tìm thấy hóa đơn!\n";
         return;
     }
-    if (b->getStatus() == "CANCELLED") {
-        std::cout << "Hoa don nay da bi huy truoc do.\n";
+    if (b->getStatus() == "Cancelled" || b->getStatus() == "CANCELLED") {
+        std::cout << "Hóa đơn này đã bị hủy trước đó.\n";
         return;
     }
     b->cancelBooking();
     saveAllData();
-    std::cout << "Da huy hoa don [" << bId << "] va giai phong ghe thanh cong!\n";
+    std::cout << "Đã hủy hóa đơn [" << bId << "] và giải phóng ghế thành công!\n";
 }
 
 void CinemaSystem::handleAddMovie() {
     std::string id = generateNextId("M", movies.size());
-    std::string title = readLine("Ten phim: ");
-    std::string genre = readLine("The loai: ");
-    int dur = readInt("Thoi luong (phut): ", 30, 360);
-    int age = readInt("Gioi han tuoi (0, 13, 16, 18): ", 0, 21);
-    double price = readDouble("Gia ve goc (VND): ", 0.0);
-    double rate = readDouble("Diem danh gia (0-10): ", 0.0);
+    std::string title = readLine("Tên phim: ");
+    std::string genre = readLine("Thể loại: ");
+    int dur = readInt("Thời lượng (phút): ", 30, 360);
+    int age = readInt("Giới hạn tuổi (0, 13, 16, 18): ", 0, 21);
+    double price = readDouble("Giá vé gốc (VND): ", 0.0);
+    double rate = readDouble("Điểm đánh giá (0-10): ", 0.0);
     if (rate > 10.0) rate = 10.0;
 
     try {
         movies.push_back(std::make_shared<Movie>(id, title, genre, dur, age, price, rate));
         saveAllData();
-        std::cout << "Them phim [" << id << "] thanh cong!\n";
+        std::cout << "Thêm phim [" << id << "] thành công!\n";
     } catch (const std::exception& e) {
-        std::cout << "Loi: " << e.what() << "\n";
+        std::cout << "Lỗi: " << e.what() << "\n";
     }
 }
 
 void CinemaSystem::handleAddShowtime() {
     listMovies();
-    std::string mId = readLine("Nhap ma phim: ");
+    std::string mId = readLine("Nhập mã phim: ");
     auto m = findMovieById(mId);
     if (!m) {
-        std::cout << "Ma phim khong ton tai!\n";
+        std::cout << "Mã phim không tồn tại!\n";
         return;
     }
 
-    std::cout << "\nDanh sach phong chieu:\n";
+    std::cout << "\nDanh sách phòng chiếu:\n";
     for (const auto& r : rooms) {
         std::cout << "  [" << r->getRoomId() << "] " << r->getRoomName() << " (" << r->getRoomFormat() << ")\n";
     }
-    std::string rId = readLine("Nhap ma phong: ");
+    std::string rId = readLine("Nhập mã phòng: ");
     auto r = findRoomById(rId);
     if (!r) {
-        std::cout << "Ma phong khong ton tai!\n";
+        std::cout << "Mã phòng không tồn tại!\n";
         return;
     }
 
-    std::string date = readLine("Ngay chieu (YYYY-MM-DD): ");
-    std::string time = readLine("Gio bat dau (HH:MM): ");
-
-    for (const auto& st : showtimes) {
-        if (st->getRoom()->getRoomId() == rId && st->getDate() == date && st->getStartTime() == time) {
-            std::cout << "Xung dot lich chieu! Phong da co suat vao thoi diem nay.\n";
-            return;
-        }
-    }
+    std::string date = readLine("Ngày chiếu (YYYY-MM-DD): ");
+    std::string time = readLine("Giờ bắt đầu (HH:MM): ");
 
     std::string stId = generateNextId("S", showtimes.size());
-    showtimes.push_back(std::make_shared<Showtime>(stId, m, r, date, time));
-    saveAllData();
-    std::cout << "Tao suat chieu [" << stId << "] thanh cong!\n";
+    try {
+        auto candidate = std::make_shared<Showtime>(stId, m, r, date, time);
+        if (Showtime::hasScheduleConflict(showtimes, *candidate)) {
+            std::cout << "Xung đột lịch chiếu! Phòng đã có suất trùng khung giờ này.\n";
+            return;
+        }
+        showtimes.push_back(candidate);
+        saveAllData();
+        std::cout << "Tạo suất chiếu [" << stId << "] thành công!\n";
+    } catch (const std::exception& e) {
+        std::cout << "Lỗi tạo suất chiếu: " << e.what() << "\n";
+    }
 }
 
 void CinemaSystem::handleRegisterCustomer() {
@@ -512,16 +514,16 @@ void CinemaSystem::handleRegisterCustomer() {
         if (kv.second->getRole() == "Customer") ++custCount;
     }
     std::string id = generateNextId("C", custCount);
-    std::string name = readLine("Ho va ten: ");
-    std::string phone = readLine("So dien thoai (9-11 so): ");
+    std::string name = readLine("Họ và tên: ");
+    std::string phone = readLine("Số điện thoại (9-11 số): ");
     std::string email = readLine("Email: ");
 
     try {
         users[id] = std::make_shared<Customer>(id, name, phone, email, 0);
         saveAllData();
-        std::cout << "Dang ky thanh cong! Ma khach hang cua ban la: " << id << "\n";
+        std::cout << "Đăng ký thành công! Mã khách hàng của bạn là: " << id << "\n";
     } catch (const std::exception& e) {
-        std::cout << "Du lieu khong hop le: " << e.what() << "\n";
+        std::cout << "Dữ liệu không hợp lệ: " << e.what() << "\n";
     }
 }
 
@@ -532,7 +534,7 @@ void CinemaSystem::handleRevenueReport() const {
     std::map<std::string, int> countByTicketType;
 
     for (const auto& b : bookings) {
-        if (b->getStatus() == "CONFIRMED") {
+        if (b->getStatus() == "Confirmed" || b->getStatus() == "CONFIRMED") {
             ++confirmedCount;
             totalRevenue += b->getTotalAmount();
             for (const auto& t : b->getTickets()) {
@@ -544,14 +546,14 @@ void CinemaSystem::handleRevenueReport() const {
         }
     }
 
-    std::cout << "\n================ BAO CAO THONG KE DOANH THU ================\n";
-    std::cout << "Tong so hoa don thanh cong : " << confirmedCount << "\n";
-    std::cout << "Tong doanh thu thuc thu    : " << static_cast<long long>(totalRevenue) << " VND\n";
-    std::cout << "\n--- So ve theo loai ---\n";
+    std::cout << "\n================ BÁO CÁO THỐNG KÊ DOANH THU ================\n";
+    std::cout << "Tổng số hóa đơn thành công : " << confirmedCount << "\n";
+    std::cout << "Tổng doanh thu thực thu    : " << static_cast<long long>(totalRevenue) << " VND\n";
+    std::cout << "\n--- Số vé theo loại ---\n";
     for (const auto& kv : countByTicketType) {
-        std::cout << "  + " << std::setw(10) << std::left << kv.first << ": " << kv.second << " ve\n";
+        std::cout << "  + " << std::setw(10) << std::left << kv.first << ": " << kv.second << " vé\n";
     }
-    std::cout << "\n--- Doanh thu theo phim (truoc giam gia) ---\n";
+    std::cout << "\n--- Doanh thu theo phim (trước giảm giá) ---\n";
     for (const auto& kv : revenueByMovie) {
         std::cout << "  + " << std::setw(28) << std::left << kv.first << ": "
                   << static_cast<long long>(kv.second) << " VND\n";
@@ -563,8 +565,8 @@ void CinemaSystem::handleRevenueReport() const {
 
 void CinemaSystem::seedDefaultData() {}
 bool CinemaSystem::loadAllData() {
-    std::cout << "[Thong bao TV1] Khung he thong CinemaSystem da san sang.\n"
-              << "Dang cho TV2-TV6 hoan thien va push cac module lop con vao repo.\n";
+    std::cout << "[Thông báo TV1] Khung hệ thống CinemaSystem đã sẵn sàng.\n"
+              << "Đang chờ TV2-TV6 hoàn thiện và push các module lớp con vào repo.\n";
     return true;
 }
 bool CinemaSystem::saveAllData() const { return true; }
@@ -576,59 +578,59 @@ std::shared_ptr<Customer> CinemaSystem::findCustomerById(const std::string&) con
 std::shared_ptr<Booking> CinemaSystem::findBookingById(const std::string&) const { return nullptr; }
 
 void CinemaSystem::listMovies(int) const {
-    std::cout << "[Cho module TV2] Chua co Movie.h / Room.h.\n";
+    std::cout << "[Chờ module TV2] Chưa có Movie.h / Room.h.\n";
 }
 void CinemaSystem::searchMoviesByKeyword() const {
-    std::cout << "[Cho module TV2] Chua co Movie.h.\n";
+    std::cout << "[Chờ module TV2] Chưa có Movie.h.\n";
 }
 void CinemaSystem::listShowtimes(const std::string&) const {
-    std::cout << "[Cho module TV3] Chua co Showtime.h.\n";
+    std::cout << "[Chờ module TV3] Chưa có Showtime.h.\n";
 }
 void CinemaSystem::listUsers() const {
-    std::cout << "[Cho module Nguoi dung] Chua co Person.h / Customer.h / Staff.h.\n";
+    std::cout << "[Chờ module TV5] Chưa có Person.h / Customer.h / Staff.h.\n";
 }
 void CinemaSystem::handleBookTickets() {
-    std::cout << "[Cho module TV2-TV6] Can du Movie, Showtime, Ticket, PaymentMethod, Booking.\n";
+    std::cout << "[Chờ module TV2-TV6] Cần đủ Movie, Showtime, Ticket, PaymentMethod, Booking.\n";
 }
 void CinemaSystem::handleCancelBooking() {
-    std::cout << "[Cho module Thanh toan & Hoa don] Chua co Booking.h.\n";
+    std::cout << "[Chờ module TV6] Chưa có Booking.h.\n";
 }
 void CinemaSystem::handleAddMovie() {
-    std::cout << "[Cho module TV2] Chua co Movie.h.\n";
+    std::cout << "[Chờ module TV2] Chưa có Movie.h.\n";
 }
 void CinemaSystem::handleAddShowtime() {
-    std::cout << "[Cho module TV3] Chua co Showtime.h.\n";
+    std::cout << "[Chờ module TV3] Chưa có Showtime.h.\n";
 }
 void CinemaSystem::handleRegisterCustomer() {
-    std::cout << "[Cho module Nguoi dung] Chua co Customer.h.\n";
+    std::cout << "[Chờ module TV5] Chưa có Customer.h.\n";
 }
 void CinemaSystem::handleRevenueReport() const {
-    std::cout << "[Cho module Thanh toan & Hoa don] Chua co Booking.h.\n";
+    std::cout << "[Chờ module TV6] Chưa có Booking.h.\n";
 }
 
 #endif
 
 void CinemaSystem::runCustomerMenu() {
     while (true) {
-        std::cout << "\n--- MENU KHACH HANG ---\n"
-                  << "1. Xem danh sach phim (Sap xep theo Rating giam dan)\n"
-                  << "2. Tim kiem phim theo ten / the loai\n"
-                  << "3. Xem lich chieu & so do ghe\n"
-                  << "4. Dang ky tai khoan khach hang moi\n"
-                  << "5. Dat ve xem phim\n"
-                  << "6. Huy hoa don dat ve\n"
-                  << "0. Quay lai Menu chinh\n";
-        int choice = readInt("Chon chuc nang: ", 0, 6);
+        std::cout << "\n--- MENU KHÁCH HÀNG ---\n"
+                  << "1. Xem danh sách phim (Sắp xếp theo Rating giảm dần)\n"
+                  << "2. Tìm kiếm phim theo tên / thể loại\n"
+                  << "3. Xem lịch chiếu & sơ đồ ghế\n"
+                  << "4. Đăng ký tài khoản khách hàng mới\n"
+                  << "5. Đặt vé xem phim\n"
+                  << "6. Hủy hóa đơn đặt vé\n"
+                  << "0. Quay lại Menu chính\n";
+        int choice = readInt("Chọn chức năng: ", 0, 6);
         switch (choice) {
             case 1: listMovies(1); break;
             case 2: searchMoviesByKeyword(); break;
             case 3: {
                 listShowtimes();
 #if CINEMA_MODULES_READY
-                std::string stId = readLine("Nhap ma suat chieu de xem ghe (Enter de bo qua): ");
+                std::string stId = readLine("Nhập mã suất chiếu để xem ghế (Enter để bỏ qua): ");
                 if (!stId.empty()) {
                     if (auto st = findShowtimeById(stId)) st->displaySeatMap();
-                    else std::cout << "Khong tim thay suat chieu!\n";
+                    else std::cout << "Không tìm thấy suất chiếu!\n";
                 }
 #endif
                 break;
@@ -643,16 +645,16 @@ void CinemaSystem::runCustomerMenu() {
 
 void CinemaSystem::runStaffMenu() {
     while (true) {
-        std::cout << "\n--- MENU QUAN TRI / NHAN VIEN ---\n"
-                  << "1. Xem danh sach phim (Sap xep gia tang dan)\n"
-                  << "2. Them phim moi\n"
-                  << "3. Tao suat chieu moi\n"
-                  << "4. Xem danh sach khach hang & nhan vien\n"
-                  << "5. Xem toan bo hoa don dat ve\n"
-                  << "6. Bao cao thong ke doanh thu\n"
-                  << "7. Luu du lieu ra file\n"
-                  << "0. Quay lai Menu chinh\n";
-        int choice = readInt("Chon chuc nang: ", 0, 7);
+        std::cout << "\n--- MENU QUẢN TRỊ / NHÂN VIÊN ---\n"
+                  << "1. Xem danh sách phim (Sắp xếp giá tăng dần)\n"
+                  << "2. Thêm phim mới\n"
+                  << "3. Tạo suất chiếu mới\n"
+                  << "4. Xem danh sách khách hàng & nhân viên\n"
+                  << "5. Xem toàn bộ hóa đơn đặt vé\n"
+                  << "6. Báo cáo thống kê doanh thu\n"
+                  << "7. Lưu dữ liệu ra file\n"
+                  << "0. Quay lại Menu chính\n";
+        int choice = readInt("Chọn chức năng: ", 0, 7);
         switch (choice) {
             case 1: listMovies(2); break;
             case 2: handleAddMovie(); break;
@@ -660,15 +662,19 @@ void CinemaSystem::runStaffMenu() {
             case 4: listUsers(); break;
             case 5:
 #if CINEMA_MODULES_READY
-                for (const auto& b : bookings) b->printInvoice();
+                if (bookings.empty()) {
+                    std::cout << "Chưa có hóa đơn nào.\n";
+                } else {
+                    for (const auto& b : bookings) b->displayBooking();
+                }
 #else
-                std::cout << "[Cho module Thanh toan & Hoa don] Chua co Booking.h.\n";
+                std::cout << "[Chờ module TV6] Chưa có Booking.h.\n";
 #endif
                 break;
             case 6: handleRevenueReport(); break;
             case 7:
                 saveAllData();
-                std::cout << "Da luu toan bo du lieu vao thu muc '" << dataDir << "'!\n";
+                std::cout << "Đã lưu toàn bộ dữ liệu vào thư mục '" << dataDir << "'!\n";
                 break;
             case 0: return;
         }
@@ -678,18 +684,18 @@ void CinemaSystem::runStaffMenu() {
 void CinemaSystem::runMainMenu() {
     while (true) {
         std::cout << "\n=========================================================\n"
-                  << "   HE THONG QUAN LY DAT VE XEM PHIM (C++ OOP - NHOM 6)\n"
+                  << "   HỆ THỐNG QUẢN LÝ ĐẶT VÉ XEM PHIM (C++ OOP - NHÓM 6)\n"
                   << "=========================================================\n"
-                  << "1. Giao dien Khach hang (Xem phim, Dat ve, Huy ve)\n"
-                  << "2. Giao dien Nhan vien / Quan ly (Phim, Lich, Thong ke)\n"
-                  << "0. Luu du lieu & Thoat\n";
-        int choice = readInt("Lua chon cua ban: ", 0, 2);
+                  << "1. Giao diện Khách hàng (Xem phim, Đặt vé, Hủy vé)\n"
+                  << "2. Giao diện Nhân viên / Quản lý (Phim, Lịch, Thống kê)\n"
+                  << "0. Lưu dữ liệu & Thoát\n";
+        int choice = readInt("Lựa chọn của bạn: ", 0, 2);
         switch (choice) {
             case 1: runCustomerMenu(); break;
             case 2: runStaffMenu(); break;
             case 0:
                 saveAllData();
-                std::cout << "Da luu du lieu. Cam on ban da su dung he thong!\n";
+                std::cout << "Đã lưu dữ liệu. Cảm ơn bạn đã sử dụng hệ thống!\n";
                 return;
         }
     }

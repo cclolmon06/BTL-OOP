@@ -16,4 +16,5 @@ public:
     bool processPayment(double totalAmount) override;
     std::string getMethodName() const override;
     void displayInfo() const override;
+    std::string serialize() const override;
 };

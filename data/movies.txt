@@ -1,0 +1,4 @@
+M001|Đào, Phở và Piano|Lịch sử|100|13|85000|9.1
+M002|Dune: Part Two|Sci-Fi|166|13|105000|9.4
+M003|Mai|Tâm lý|131|18|90000|8.7
+M004|Kung Fu Panda 4|Hoạt hình|94|0|80000|8.2
