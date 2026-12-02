@@ -37,7 +37,7 @@ std::string currentTimestamp() {
     std::time_t now = std::time(nullptr);
     std::tm* tmPtr = std::localtime(&now);
     char buf[32];
-    std::strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M", tmPtr);
+    std::strftime(buf, sizeof(buf), "%d-%m-%Y %H:%M", tmPtr);
     return std::string(buf);
 }
 #endif
@@ -96,9 +96,9 @@ void CinemaSystem::seedDefaultData() {
     rooms.push_back(std::make_shared<Room>("R001", "Phòng 01", "2D", 5, 8));
     rooms.push_back(std::make_shared<Room>("R002", "Phòng IMAX", "IMAX", 5, 8));
 
-    showtimes.push_back(std::make_shared<Showtime>("S001", movies[0], rooms[0], "2026-12-01", "18:30"));
-    showtimes.push_back(std::make_shared<Showtime>("S002", movies[1], rooms[1], "2026-12-01", "20:00"));
-    showtimes.push_back(std::make_shared<Showtime>("S003", movies[2], rooms[0], "2026-12-02", "19:15"));
+    showtimes.push_back(std::make_shared<Showtime>("S001", movies[0], rooms[0], "01-12-2026", "18:30"));
+    showtimes.push_back(std::make_shared<Showtime>("S002", movies[1], rooms[1], "01-12-2026", "20:00"));
+    showtimes.push_back(std::make_shared<Showtime>("S003", movies[2], rooms[0], "02-12-2026", "19:15"));
 
     users["C001"] = std::make_shared<Customer>("C001", "Nguyễn Văn An", "0901234567", "an@gmail.com", 250);
     users["C002"] = std::make_shared<Customer>("C002", "Trần Thị Bình", "0912345678", "binh@gmail.com", 550);
@@ -490,7 +490,7 @@ void CinemaSystem::handleAddShowtime() {
         return;
     }
 
-    std::string date = readLine("Ngày chiếu (YYYY-MM-DD): ");
+    std::string date = readLine("Ngày chiếu (DD-MM-YYYY): ");
     std::string time = readLine("Giờ bắt đầu (HH:MM): ");
 
     std::string stId = generateNextId("S", showtimes.size());

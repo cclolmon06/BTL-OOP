@@ -28,16 +28,16 @@ Ticket::Ticket(const std::string& id, const std::string& seat, double price)
     : ticketId(id), seatCode(normalizeSeat(seat)), basePrice(price), showtime(nullptr) {
     validateCode(ticketId);
     if (!std::isfinite(price) || price < 0.0) {
-        throw std::invalid_argument("Gia goc phai huu han va khong am!");
+        throw std::invalid_argument("Giá gốc phải hữu hạn và không âm!");
     }
     if (price > std::numeric_limits<double>::max() / 2.0) {
-        throw std::invalid_argument("Gia goc qua lon!");
+        throw std::invalid_argument("Giá gốc quá lớn!");
     }
 }
 
 void Ticket::validateCode(const std::string& code) {
     if (code.empty() || code.find_first_of("|:;\r\n \t") != std::string::npos) {
-        throw std::invalid_argument("Ma ve/ghe khong hop le!");
+        throw std::invalid_argument("Mã vé/ghế không hợp lệ!");
     }
 }
 
@@ -50,7 +50,7 @@ std::string Ticket::normalizeSeat(std::string seat) {
 }
 
 void Ticket::attachShowtime(std::shared_ptr<Showtime> st) {
-    if (!st) throw std::invalid_argument("Suat chieu khong hop le!");
+    if (!st) throw std::invalid_argument("Suất chiếu không hợp lệ!");
     showtime = st;
 }
 
@@ -88,7 +88,7 @@ StandardTicket::StandardTicket(const std::string& id, const std::string& seat,
                                double price, const std::string& format)
     : Ticket(id, seat, price), roomFormat(format) {
     if (format != "2D" && format != "3D" && format != "IMAX") {
-        throw std::invalid_argument("Dinh dang phong phai la 2D, 3D hoac IMAX!");
+        throw std::invalid_argument("Định dạng phòng phải là 2D, 3D hoặc IMAX!");
     }
 }
 
@@ -142,7 +142,7 @@ CoupleTicket::CoupleTicket(const std::string& id, const std::string& firstSeat,
                            const std::string& secondSeat, double price)
     : Ticket(id, firstSeat, price), secondSeatCode(normalizeSeat(secondSeat)) {
     if (getSeatCode() == secondSeatCode) {
-        throw std::invalid_argument("Ve doi phai co hai ghe khac nhau!");
+        throw std::invalid_argument("Vé đôi phải có hai ghế khác nhau!");
     }
 }
 

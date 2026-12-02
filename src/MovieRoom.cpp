@@ -17,7 +17,7 @@ Movie::Movie(const std::string& movieId, const std::string& title, const std::st
              int durationMinutes, int ageLimit, double basePrice, double rating)
     : movieId(movieId) {
     if (movieId.empty()) {
-        throw std::invalid_argument("Ma phim khong duoc de trong!");
+        throw std::invalid_argument("Mã phim không được để trống!");
     }
     setTitle(title);
     setGenre(genre);
@@ -37,45 +37,45 @@ int Movie::getAgeLimit() const { return ageLimit; }
 double Movie::getBasePrice() const { return basePrice; }
 double Movie::getRating() const { return rating; }
 
-// --- Setters kem validate du lieu ---
+// --- Setters kèm kiểm tra dữ liệu ---
 void Movie::setTitle(const std::string& title) {
     if (title.empty()) {
-        throw std::invalid_argument("Ten phim khong duoc de trong!");
+        throw std::invalid_argument("Tên phim không được để trống!");
     }
     this->title = title;
 }
 
 void Movie::setGenre(const std::string& genre) {
     if (genre.empty()) {
-        throw std::invalid_argument("The loai phim khong duoc de trong!");
+        throw std::invalid_argument("Thể loại phim không được để trống!");
     }
     this->genre = genre;
 }
 
 void Movie::setDurationMinutes(int durationMinutes) {
     if (durationMinutes <= 0) {
-        throw std::invalid_argument("Thoi luong phim phai > 0 phut!");
+        throw std::invalid_argument("Thời lượng phim phải > 0 phút!");
     }
     this->durationMinutes = durationMinutes;
 }
 
 void Movie::setAgeLimit(int ageLimit) {
     if (ageLimit < 0 || ageLimit > 21) {
-        throw std::invalid_argument("Gioi han do tuoi khong hop le (0..21)!");
+        throw std::invalid_argument("Giới hạn độ tuổi không hợp lệ (0..21)!");
     }
     this->ageLimit = ageLimit;
 }
 
 void Movie::setBasePrice(double basePrice) {
     if (basePrice < 0.0) {
-        throw std::invalid_argument("Gia ve goc phai >= 0!");
+        throw std::invalid_argument("Giá vé gốc phải >= 0!");
     }
     this->basePrice = basePrice;
 }
 
 void Movie::setRating(double rating) {
     if (rating < 0.0 || rating > 10.0) {
-        throw std::invalid_argument("Diem danh gia (rating) phai tu 0.0 den 10.0!");
+        throw std::invalid_argument("Điểm đánh giá (rating) phải từ 0.0 đến 10.0!");
     }
     this->rating = rating;
 }
@@ -207,7 +207,7 @@ bool Seat::isBooked() const { return booked; }
 // --- Setters & Nghiep vu dat/huy ghe ---
 void Seat::setSeatId(const std::string& seatId) {
     if (seatId.empty()) {
-        throw std::invalid_argument("Ma ghe (seatId) khong duoc de trong.");
+        throw std::invalid_argument("Mã ghế (seatId) không được để trống.");
     }
     this->seatId = seatId;
 }
@@ -246,7 +246,7 @@ SeatType Seat::stringToType(const std::string& str) {
     if (str == "VIP") return SeatType::VIP;
     if (str == "Couple") return SeatType::Couple;
     if (str == "Standard") return SeatType::Standard;
-    throw std::invalid_argument("Loai ghe khong hop le: " + str);
+    throw std::invalid_argument("Loại ghế không hợp lệ: " + str);
 }
 
 // --- Hien thi ---
@@ -296,7 +296,7 @@ std::istream& operator>>(std::istream& is, Seat& seat) {
         seat.setType(Seat::stringToType(typeStr));
         int status = std::stoi(bookedStr);
         if (status != 0 && status != 1) {
-            throw std::invalid_argument("Trang thai ghe phai la 0 hoac 1.");
+            throw std::invalid_argument("Trạng thái ghế phải là 0 hoặc 1.");
         }
         seat.booked = (status == 1);
     } catch (...) {
@@ -314,10 +314,10 @@ Room::Room(const std::string& roomId, const std::string& roomName,
            const std::string& roomFormat, int rows, int cols)
     : roomId(roomId), rows(rows), cols(cols) {
     if (roomId.empty()) {
-        throw std::invalid_argument("Ma phong (roomId) khong duoc de trong!");
+        throw std::invalid_argument("Mã phòng (roomId) không được để trống!");
     }
     if (rows <= 0 || rows > 26 || cols <= 0 || cols > 30) {
-        throw std::invalid_argument("Kich thuoc phong khong hop le (rows: 1..26, cols: 1..30)!");
+        throw std::invalid_argument("Kích thước phòng không hợp lệ (số hàng: 1..26, số cột: 1..30)!");
     }
     setRoomName(roomName);
     setRoomFormat(roomFormat);
@@ -371,14 +371,14 @@ const std::vector<std::vector<Seat>>& Room::getSeats() const { return seats; }
 // --- Setters ---
 void Room::setRoomName(const std::string& roomName) {
     if (roomName.empty()) {
-        throw std::invalid_argument("Ten phong khong duoc de trong!");
+        throw std::invalid_argument("Tên phòng không được để trống!");
     }
     this->roomName = roomName;
 }
 
 void Room::setRoomFormat(const std::string& roomFormat) {
     if (roomFormat.empty()) {
-        throw std::invalid_argument("Dinh dang phong (2D/3D/IMAX) khong duoc de trong!");
+        throw std::invalid_argument("Định dạng phòng (2D/3D/IMAX) không được để trống!");
     }
     this->roomFormat = roomFormat;
 }
@@ -542,9 +542,9 @@ bool Room::operator==(const Room& other) const {
 
 std::ostream& operator<<(std::ostream& os, const Room& room) {
     os << "[" << room.roomId << "] " << room.roomName
-       << " (" << room.roomFormat << ") | Kich thuoc: "
+       << " (" << room.roomFormat << ") | Kích thước: "
        << room.rows << "x" << room.cols
-       << " | Trong: " << room.getAvailableSeatCount() << "/" << room.getTotalSeats();
+       << " | Trống: " << room.getAvailableSeatCount() << "/" << room.getTotalSeats();
     return os;
 }
 

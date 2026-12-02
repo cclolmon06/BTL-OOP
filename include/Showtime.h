@@ -13,13 +13,14 @@ private:
     std::string showtimeId;
     std::shared_ptr<Movie> movie;    // Quan hệ Kết hợp (Association) với Movie
     std::shared_ptr<Room> room;      // Quan hệ Kết hợp (Association) với Room
-    std::string date;                // Định dạng: YYYY-MM-DD
+    std::string date;                // Định dạng: DD-MM-YYYY
     std::string startTime;           // Định dạng: HH:MM (24h)
     std::vector<Seat> seatMap;       // Bản sao danh sách ghế độc lập cho từng suất chiếu
 
     // Các hàm tiện ích xử lý thời gian & kiểm tra định dạng
     static int timeToMinutes(const std::string& timeStr);
     static std::string minutesToTime(int totalMinutes);
+    static int dateToSortKey(const std::string& dateStr);
     static bool isValidDate(const std::string& dateStr);
     static bool isValidTime(const std::string& timeStr);
 

@@ -12,7 +12,7 @@
 int Showtime::timeToMinutes(const std::string& timeStr) {
     int hh = 0, mm = 0;
     if (std::sscanf(timeStr.c_str(), "%d:%d", &hh, &mm) != 2) {
-        throw std::invalid_argument("Dinh dang gio khong hop le (yeu cau HH:MM): " + timeStr);
+        throw std::invalid_argument("Định dạng giờ không hợp lệ (yêu cầu HH:MM): " + timeStr);
     }
     return hh * 60 + mm;
 }
@@ -27,11 +27,29 @@ std::string Showtime::minutesToTime(int totalMinutes) {
     return oss.str();
 }
 
+int Showtime::dateToSortKey(const std::string& dateStr) {
+    int d = 0, m = 0, y = 0;
+    if (std::sscanf(dateStr.c_str(), "%d-%d-%d", &d, &m, &y) != 3) {
+        return 0;
+    }
+    return y * 10000 + m * 100 + d;
+}
+
 bool Showtime::isValidDate(const std::string& dateStr) {
-    if (dateStr.size() != 10 || dateStr[4] != '-' || dateStr[7] != '-') return false;
-    int y = 0, m = 0, d = 0;
-    if (std::sscanf(dateStr.c_str(), "%d-%d-%d", &y, &m, &d) != 3) return false;
-    return (y >= 2000 && m >= 1 && m <= 12 && d >= 1 && d <= 31);
+    if (dateStr.size() != 10 || dateStr[2] != '-' || dateStr[5] != '-') return false;
+    for (size_t i = 0; i < dateStr.size(); ++i) {
+        if (i == 2 || i == 5) continue;
+        if (dateStr[i] < '0' || dateStr[i] > '9') return false;
+    }
+    int d = 0, m = 0, y = 0;
+    if (std::sscanf(dateStr.c_str(), "%d-%d-%d", &d, &m, &y) != 3) return false;
+    if (y < 2000 || m < 1 || m > 12 || d < 1) return false;
+    static const int daysInMonth[12] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+    int maxDay = daysInMonth[m - 1];
+    if (m == 2 && ((y % 4 == 0 && y % 100 != 0) || (y % 400 == 0))) {
+        maxDay = 29;
+    }
+    return d <= maxDay;
 }
 
 bool Showtime::isValidTime(const std::string& timeStr) {
@@ -47,7 +65,7 @@ Showtime::Showtime()
     : showtimeId(""),
       movie(nullptr),
       room(nullptr),
-      date("2026-01-01"),
+      date("01-01-2026"),
       startTime("00:00"),
       seatMap() {}
 
@@ -59,7 +77,7 @@ Showtime::Showtime(const std::string& showtimeId,
     : showtimeId(""),
       movie(nullptr),
       room(nullptr),
-      date("2026-01-01"),
+      date("01-01-2026"),
       startTime("00:00"),
       seatMap() {
     setShowtimeId(showtimeId);
@@ -89,21 +107,21 @@ const std::vector<Seat>& Showtime::getSeatMap() const {
 
 void Showtime::setShowtimeId(const std::string& id) {
     if (id.empty()) {
-        throw std::invalid_argument("Ma suat chieu (showtimeId) khong duoc de trong.");
+        throw std::invalid_argument("Mã suất chiếu (showtimeId) không được để trống.");
     }
     showtimeId = id;
 }
 
 void Showtime::setMovie(std::shared_ptr<Movie> moviePtr) {
     if (!moviePtr) {
-        throw std::invalid_argument("Suat chieu phai lien ket voi mot bo phim hop le.");
+        throw std::invalid_argument("Suất chiếu phải liên kết với một bộ phim hợp lệ.");
     }
     movie = moviePtr;
 }
 
 void Showtime::setRoom(std::shared_ptr<Room> roomPtr) {
     if (!roomPtr) {
-        throw std::invalid_argument("Suat chieu phai lien ket voi mot phong chieu hop le.");
+        throw std::invalid_argument("Suất chiếu phải liên kết với một phòng chiếu hợp lệ.");
     }
     room = roomPtr;
     seatMap.clear();
@@ -120,19 +138,19 @@ void Showtime::setRoom(std::shared_ptr<Room> roomPtr) {
 
 void Showtime::setDate(const std::string& showDate) {
     if (!isValidDate(showDate)) {
-        throw std::invalid_argument("Ngay chieu khong hop le (yeu cau YYYY-MM-DD): " + showDate);
+        throw std::invalid_argument("Ngày chiếu không hợp lệ (yêu cầu DD-MM-YYYY): " + showDate);
     }
     date = showDate;
 }
 
 void Showtime::setStartTime(const std::string& start) {
     if (!isValidTime(start)) {
-        throw std::invalid_argument("Gio bat dau khong hop le (yeu cau HH:MM): " + start);
+        throw std::invalid_argument("Giờ bắt đầu không hợp lệ (yêu cầu HH:MM): " + start);
     }
     startTime = start;
 }
 
-// ==================== QUAN LY GHE RIENG TUNG SUAT ====================
+// ==================== QUẢN LÝ GHẾ RIÊNG TỪNG SUẤT ====================
 
 bool Showtime::isSeatAvailable(const std::string& seatCode) const {
     auto it = std::find_if(seatMap.begin(), seatMap.end(),
@@ -222,8 +240,10 @@ bool Showtime::hasScheduleConflict(const std::vector<std::shared_ptr<Showtime>>&
 // ==================== QUÁ TẢI TOÁN TỬ ====================
 
 bool Showtime::operator<(const Showtime& other) const {
-    if (date != other.date) {
-        return date < other.date;
+    int key1 = dateToSortKey(date);
+    int key2 = dateToSortKey(other.date);
+    if (key1 != key2) {
+        return key1 < key2;
     }
     if (startTime != other.startTime) {
         return startTime < other.startTime;
@@ -286,7 +306,7 @@ bool Showtime::saveAllToFile(const std::string& filename,
                              const std::vector<std::shared_ptr<Showtime>>& showtimes) {
     std::ofstream outFile(filename);
     if (!outFile.is_open()) {
-        std::cerr << "[Loi] Khong the mo file de ghi: " << filename << "\n";
+        std::cerr << "[Lỗi] Không thể mở file để ghi: " << filename << "\n";
         return false;
     }
 
@@ -308,7 +328,7 @@ std::vector<std::shared_ptr<Showtime>> Showtime::loadAllFromFile(
     std::vector<std::shared_ptr<Showtime>> result;
     std::ifstream inFile(filename);
     if (!inFile.is_open()) {
-        std::cerr << "[Canh bao] Chua tim thay file du lieu: " << filename << "\n";
+        std::cerr << "[Cảnh báo] Chưa tìm thấy file dữ liệu: " << filename << "\n";
         return result;
     }
 
@@ -347,7 +367,7 @@ std::vector<std::shared_ptr<Showtime>> Showtime::loadAllFromFile(
                 }
                 result.push_back(st);
             } catch (const std::exception& e) {
-                std::cerr << "[Loi doc suat chieu " << id << "]: " << e.what() << "\n";
+                std::cerr << "[Lỗi đọc suất chiếu " << id << "]: " << e.what() << "\n";
             }
         }
     }

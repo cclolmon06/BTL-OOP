@@ -9,7 +9,7 @@ private:
     template <typename T>
     static std::string readRoomFormat(const std::shared_ptr<T>& st) {
         if (!st || !st->getRoom()) {
-            throw std::invalid_argument("Suat chieu hoac phong khong hop le!");
+            throw std::invalid_argument("Suất chiếu hoặc phòng không hợp lệ!");
         }
         return st->getRoom()->getRoomFormat();
     }
